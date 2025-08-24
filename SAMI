@@ -1,0 +1,305 @@
+import React, { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { Search, ShoppingCart, MessageCircle, Menu, Star, Leaf, Flame, Gift, Package2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+
+// ------------------------------
+// بيانات تجريبية (عدّلها لاحقًا)
+// ------------------------------
+const CATEGORIES = [
+  { key: "spices", label: "التوابل", icon: <Flame className="w-4 h-4" /> },
+  { key: "herbs", label: "الأعشاب", icon: <Leaf className="w-4 h-4" /> },
+  { key: "beauty", label: "مواد التجميل", icon: <Star className="w-4 h-4" /> },
+  { key: "bestsellers", label: "الأكثر مبيعًا", icon: <Package2 className="w-4 h-4" /> },
+  { key: "bundles", label: "العروض والباكيتات", icon: <Gift className="w-4 h-4" /> },
+];
+
+const PRODUCTS = [
+  { id: 1, name: "قرفة مطحونة 100غ", price: 350, category: "spices", tag: "جديد", rating: 4.7 },
+  { id: 2, name: "فلفل أسود حب 100غ", price: 480, category: "spices", rating: 4.8 },
+  { id: 3, name: "كمون مطحون 250غ", price: 520, category: "spices", rating: 4.6 },
+  { id: 4, name: "زنجبيل مطحون 100غ", price: 390, category: "spices", tag: "عرض" },
+  { id: 5, name: "زيت الأركان 50مل", price: 1850, category: "beauty", rating: 4.9 },
+  { id: 6, name: "ورق سدر مطحون 200غ", price: 750, category: "beauty" },
+  { id: 7, name: "زهور بابونج 100غ", price: 620, category: "herbs" },
+  { id: 8, name: "خلطة شاورما 150غ", price: 540, category: "spices", tag: "الأكثر مبيعًا", rating: 4.8 },
+  { id: 9, name: "عشبة الأملا 100غ", price: 690, category: "beauty" },
+  { id: 10, name: "طمي مغربي 200غ", price: 990, category: "beauty", tag: "جديد" },
+];
+
+function classNames(...c) {
+  return c.filter(Boolean).join(" ");
+}
+
+function ProductImage({ emoji = "🧂", gradientFrom = "from-teal-200", gradientTo = "to-emerald-100" }) {
+  return (
+    <div className={classNames("w-full aspect-square rounded-xl bg-gradient-to-br flex items-center justify-center text-5xl", gradientFrom, gradientTo)}>
+      <span>{emoji}</span>
+    </div>
+  );
+}
+
+function formatPrice(dzd) {
+  return new Intl.NumberFormat("ar-DZ", { style: "currency", currency: "DZD", maximumFractionDigits: 0 }).format(dzd);
+}
+
+export default function StoreLanding() {
+  const [cartCount, setCartCount] = useState(0);
+  const [query, setQuery] = useState("");
+  const [activeCat, setActiveCat] = useState("all");
+
+  const filtered = useMemo(() => {
+    return PRODUCTS.filter((p) => {
+      const matchCat = activeCat === "all" ? true : p.category === activeCat;
+      const matchQuery = query ? p.name.includes(query) : true;
+      return matchCat && matchQuery;
+    });
+  }, [query, activeCat]);
+
+  return (
+    <div dir="rtl" className="min-h-screen bg-neutral-50 text-neutral-900">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-40 backdrop-blur supports-[backdrop-filter]:bg-white/70 bg-white/80 border-b border-neutral-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-3">
+          <Button variant="ghost" size="icon" className="md:hidden"><Menu className="w-5 h-5" /></Button>
+
+          <div className="flex items-center gap-2">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-600/90 flex items-center justify-center text-white font-bold">ع</div>
+            <div className="leading-tight">
+              <div className="font-extrabold text-lg">العيدودي</div>
+              <div className="text-xs text-neutral-500">توابل • أعشاب • تجميل</div>
+            </div>
+          </div>
+
+          <div className="flex-1 hidden md:flex items-center justify-center">
+            <div className="relative w-full max-w-xl">
+              <Input
+                placeholder="إبحث عن منتج… (قرفة، زيت أركان، سدر…)"
+                className="pl-10 pr-4 h-11 rounded-2xl bg-neutral-100 border-neutral-200 focus-visible:ring-emerald-600"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+            </div>
+          </div>
+
+          <div className="ms-auto flex items-center gap-2">
+            <Button variant="outline" className="rounded-2xl hidden md:inline-flex">تسوق الآن</Button>
+            <Button variant="secondary" size="icon" className="relative rounded-2xl">
+              <ShoppingCart className="w-5 h-5" />
+              {cartCount > 0 && (
+                <Badge className="absolute -top-2 -left-2 rounded-full px-2 py-0 text-[10px] bg-emerald-600">{cartCount}</Badge>
+              )}
+            </Button>
+          </div>
+        </div>
+
+        {/* Nav */}
+        <nav className="border-t border-neutral-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto">
+            <Button
+              variant={activeCat === "all" ? "default" : "ghost"}
+              className={classNames("rounded-2xl", activeCat === "all" ? "bg-emerald-600" : "")}
+              onClick={() => setActiveCat("all")}
+            >
+              الكل
+            </Button>
+            {CATEGORIES.map((c) => (
+              <Button
+                key={c.key}
+                variant={activeCat === c.key ? "default" : "ghost"}
+                className={classNames("rounded-2xl", activeCat === c.key ? "bg-emerald-600" : "")}
+                onClick={() => setActiveCat(c.key)}
+              >
+                <span className="ms-1">{c.icon}</span>{c.label}
+              </Button>
+            ))}
+          </div>
+        </nav>
+      </header>
+
+      {/* Hero */}
+      <section className="bg-gradient-to-br from-emerald-50 via-amber-50 to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid md:grid-cols-2 gap-8 items-center">
+          <div>
+            <motion.h1 initial={{opacity:0, y:10}} animate={{opacity:1, y:0}} className="text-3xl md:text-5xl font-extrabold leading-tight">
+              أجود <span className="text-emerald-700">التوابل والأعشاب</span> <br /> لذوق أصيل وعناية طبيعية
+            </motion.h1>
+            <p className="mt-4 text-neutral-600">
+              تشكيلتنا مختارة بعناية: قرفة، هيل، خلطات جاهزة، زيوت طبيعية ومنتجات عناية للبشرة والشعر.
+            </p>
+            <div className="mt-6 flex gap-3">
+              <Button className="rounded-2xl bg-emerald-600 hover:bg-emerald-700">ابدأ التسوق</Button>
+              <Button variant="outline" className="rounded-2xl">اكتشف العروض</Button>
+            </div>
+          </div>
+          <motion.div initial={{opacity:0, scale:0.98}} animate={{opacity:1, scale:1}} className="grid grid-cols-3 gap-3">
+            <div className="col-span-2"><ProductImage emoji="🧂" gradientFrom="from-amber-100" gradientTo="to-rose-100"/></div>
+            <div className=""><ProductImage emoji="🌿" gradientFrom="from-emerald-100" gradientTo="to-teal-100"/></div>
+            <div className=""><ProductImage emoji="💄" gradientFrom="from-rose-100" gradientTo="to-amber-100"/></div>
+            <div className="col-span-2"><ProductImage emoji="🫙" gradientFrom="from-lime-100" gradientTo="to-emerald-100"/></div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Category Blocks */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="grid md:grid-cols-3 gap-4">
+          {CATEGORIES.slice(0,3).map((c, idx) => (
+            <Card key={c.key} className="rounded-3xl hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">{c.icon}{c.label}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="rounded-2xl h-36 bg-gradient-to-br from-neutral-100 to-neutral-50 flex items-center justify-center text-5xl">
+                  {idx===0 ? "🧂" : idx===1 ? "🌿" : "💄"}
+                </div>
+                <div className="mt-4">
+                  <Button variant="outline" className="rounded-2xl w-full">تصفح {c.label}</Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* Product Grid */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-bold">منتجات مختارة</h2>
+          <div className="md:hidden relative w-1/2">
+            <Input
+              placeholder="بحث…"
+              className="pl-9 h-10 rounded-2xl bg-neutral-100 border-neutral-200 focus-visible:ring-emerald-600"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+          </div>
+        </div>
+
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {filtered.map((p, i) => (
+            <motion.div key={p.id} initial={{opacity:0, y:8}} animate={{opacity:1, y:0}} transition={{delay: i*0.03}}>
+              <Card className="rounded-3xl overflow-hidden group">
+                <CardContent className="p-0">
+                  <div className="relative">
+                    <ProductImage emoji={p.category === 'spices' ? '🧂' : p.category === 'herbs' ? '🌿' : '💄'} />
+                    {p.tag && (
+                      <Badge className="absolute top-3 right-3 rounded-full bg-emerald-600">{p.tag}</Badge>
+                    )}
+                  </div>
+                  <div className="p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-semibold line-clamp-1">{p.name}</h3>
+                      {p.rating && (
+                        <div className="text-xs text-amber-600 flex items-center gap-1"><Star className="w-3 h-3 fill-current" />{p.rating}</div>
+                      )}
+                    </div>
+                    <div className="mt-1 text-emerald-700 font-bold">{formatPrice(p.price)}</div>
+                    <div className="mt-3 flex gap-2">
+                      <Button className="rounded-2xl flex-1 bg-emerald-600 hover:bg-emerald-700" onClick={() => setCartCount((c) => c + 1)}>
+                        أضف للسلة
+                      </Button>
+                      <Button variant="outline" className="rounded-2xl">
+                        تفاصيل
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* Highlighted Sections */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid md:grid-cols-2 gap-6">
+        <Card className="rounded-3xl overflow-hidden bg-gradient-to-br from-emerald-50 to-white">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Flame className="w-4 h-4"/>الأكثر مبيعًا</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {PRODUCTS.filter(p=>[2,8,5].includes(p.id)).map((p) => (
+                <div key={p.id} className="rounded-2xl p-3 bg-white border border-neutral-200">
+                  <ProductImage emoji={p.category === 'spices' ? '🧂' : p.category === 'herbs' ? '🌿' : '💄'} />
+                  <div className="mt-2 text-sm font-medium line-clamp-1">{p.name}</div>
+                  <div className="text-emerald-700 text-sm font-bold">{formatPrice(p.price)}</div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-3xl overflow-hidden bg-gradient-to-br from-amber-50 to-white">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Gift className="w-4 h-4"/>عروض وباكيتات</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="rounded-2xl p-4 bg-white border border-dashed border-amber-300 text-sm text-neutral-600">
+              باكيت العناية بالشعر (زيت الأركان + أملا + شيكاكاي) — خصم 12%
+            </div>
+            <div className="mt-3 rounded-2xl p-4 bg-white border border-dashed border-emerald-300 text-sm text-neutral-600">
+              باكيت بهارات المطبخ (قرفة + كمون + زنجبيل + فلفل أسود) — خصم 10%
+            </div>
+          </CardContent>
+        </Card>
+      </section>
+
+      {/* Footer */}
+      <footer className="mt-10 bg-white border-t border-neutral-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid md:grid-cols-4 gap-8">
+          <div>
+            <div className="flex items-center gap-2">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-600/90 flex items-center justify-center text-white font-bold">ع</div>
+              <div className="font-extrabold text-lg">العيدودي</div>
+            </div>
+            <p className="mt-3 text-sm text-neutral-600 max-w-xs">متجر للتوابل والأعشاب ومواد التجميل الطبيعية. جودة نثق بها ونقدّمها لك بكل حب.</p>
+          </div>
+          <div>
+            <h4 className="font-semibold mb-3">روابط سريعة</h4>
+            <ul className="space-y-2 text-sm text-neutral-600">
+              <li>من نحن</li>
+              <li>سياسة الاستبدال</li>
+              <li>طرق الشحن والدفع</li>
+              <li>تواصل معنا</li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-semibold mb-3">تواصل</h4>
+            <ul className="space-y-2 text-sm text-neutral-600">
+              <li>📞 0774551855</li>
+              <li>✉️ support@alaidoudi.dz</li>
+              <li>فيسبوك • إنستغرام • تيك توك</li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-semibold mb-3">اشترك في النشرة</h4>
+            <div className="flex gap-2">
+              <Input placeholder="بريدك الإلكتروني" className="rounded-2xl" />
+              <Button className="rounded-2xl bg-emerald-600 hover:bg-emerald-700">اشترك</Button>
+            </div>
+          </div>
+        </div>
+        <div className="text-center text-xs text-neutral-500 pb-6">© {new Date().getFullYear()} العيدودي. جميع الحقوق محفوظة.</div>
+      </footer>
+
+      {/* WhatsApp Floating */}
+      <a
+        href="https://wa.me/213774551855"
+        target="_blank"
+        rel="noreferrer"
+        className="fixed bottom-4 right-4 md:bottom-6 md:right-6"
+        aria-label="تواصل واتساب"
+      >
+        <Button size="icon" className="w-14 h-14 rounded-full shadow-lg bg-emerald-600 hover:bg-emerald-700">
+          <MessageCircle className="w-6 h-6 text-white" />
+        </Button>
+      </a>
+    </div>
+  );
+}
